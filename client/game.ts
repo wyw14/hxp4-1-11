@@ -2,6 +2,13 @@ type Color = 'red' | 'yellow' | 'blue' | 'green';
 
 const COLORS: Color[] = ['red', 'yellow', 'blue', 'green'];
 
+const COLOR_NAMES: Record<Color, string> = {
+  red: '红色',
+  yellow: '黄色',
+  blue: '蓝色',
+  green: '绿色',
+};
+
 interface HighScoreResponse {
   highScore: number;
   isNewRecord?: boolean;
@@ -20,6 +27,14 @@ class ColorMemoryGame {
   private readonly currentLevelEl: HTMLElement;
   private readonly highScoreEl: HTMLElement;
   private readonly gameStatusEl: HTMLElement;
+  private readonly gameBoardEl: HTMLElement;
+  private readonly gameOverModalEl: HTMLElement;
+  private readonly finalLevelEl: HTMLElement;
+  private readonly expectedColorEl: HTMLElement;
+  private readonly actualColorEl: HTMLElement;
+  private readonly expectedColorNameEl: HTMLElement;
+  private readonly actualColorNameEl: HTMLElement;
+  private readonly confirmEndBtn: HTMLButtonElement;
 
   private readonly lightOnDuration: number = 600;
   private readonly lightOffDuration: number = 300;
@@ -30,6 +45,14 @@ class ColorMemoryGame {
     this.currentLevelEl = document.getElementById('current-level') as HTMLElement;
     this.highScoreEl = document.getElementById('high-score') as HTMLElement;
     this.gameStatusEl = document.getElementById('game-status') as HTMLElement;
+    this.gameBoardEl = document.querySelector('.game-board') as HTMLElement;
+    this.gameOverModalEl = document.getElementById('game-over-modal') as HTMLElement;
+    this.finalLevelEl = document.getElementById('final-level') as HTMLElement;
+    this.expectedColorEl = document.getElementById('expected-color') as HTMLElement;
+    this.actualColorEl = document.getElementById('actual-color') as HTMLElement;
+    this.expectedColorNameEl = document.getElementById('expected-color-name') as HTMLElement;
+    this.actualColorNameEl = document.getElementById('actual-color-name') as HTMLElement;
+    this.confirmEndBtn = document.getElementById('confirm-end-btn') as HTMLButtonElement;
 
     this.init();
   }
@@ -41,6 +64,7 @@ class ColorMemoryGame {
 
   private setupEventListeners(): void {
     this.startBtn.addEventListener('click', () => this.startGame());
+    this.confirmEndBtn.addEventListener('click', () => this.confirmGameOver());
 
     this.buttons.forEach(btn => {
       btn.addEventListener('click', (e) => {
@@ -91,6 +115,8 @@ class ColorMemoryGame {
     
     this.setButtonsDisabled(true);
     this.startBtn.disabled = true;
+    this.hideGameOverModal();
+    this.unfreezeBoard();
     
     this.showStatus('游戏开始！', 'playing');
     this.nextRound();
@@ -165,21 +191,49 @@ class ColorMemoryGame {
       await this.delay(500);
       button?.classList.remove('wrong');
 
-      this.gameOver();
+      this.showFailureReview(expectedColor, color);
     }
   }
 
-  private async gameOver(): Promise<void> {
+  private showFailureReview(expectedColor: Color, actualColor: Color): void {
     this.isPlaying = false;
+    this.freezeBoard();
     this.setButtonsDisabled(true);
+
+    const finalScore = this.level - 1;
+    this.finalLevelEl.textContent = finalScore.toString();
+
+    this.expectedColorEl.className = `color-preview ${expectedColor} highlight`;
+    this.actualColorEl.className = `color-preview ${actualColor}`;
+    this.expectedColorNameEl.textContent = COLOR_NAMES[expectedColor];
+    this.actualColorNameEl.textContent = COLOR_NAMES[actualColor];
+
+    this.showStatus('按错了！请查看复盘...', 'gameover');
+    this.gameOverModalEl.classList.add('active');
+  }
+
+  private confirmGameOver(): void {
+    this.hideGameOverModal();
     this.startBtn.disabled = false;
 
     const finalScore = this.level - 1;
     this.showStatus(`游戏结束！你完成了 ${finalScore} 关`, 'gameover');
 
     if (finalScore > this.highScore) {
-      await this.saveHighScore(finalScore);
+      this.saveHighScore(finalScore);
     }
+  }
+
+  private hideGameOverModal(): void {
+    this.gameOverModalEl.classList.remove('active');
+  }
+
+  private freezeBoard(): void {
+    this.gameBoardEl.classList.add('frozen');
+  }
+
+  private unfreezeBoard(): void {
+    this.gameBoardEl.classList.remove('frozen');
   }
 
   private setButtonsDisabled(disabled: boolean): void {

@@ -43,6 +43,32 @@
     </div>
   </div>
 
+  <div id="game-over-modal" class="modal-overlay">
+    <div class="modal-content">
+      <h2 class="modal-title">❌ 游戏结束</h2>
+      <p class="modal-score">你完成了 <span id="final-level">0</span> 关</p>
+      
+      <div class="review-section">
+        <h3>复盘对比</h3>
+        <div class="color-review">
+          <div class="review-item">
+            <span class="review-label">应该点击</span>
+            <div id="expected-color" class="color-preview"></div>
+            <span id="expected-color-name" class="color-name"></span>
+          </div>
+          <div class="review-arrow">→</div>
+          <div class="review-item">
+            <span class="review-label">实际点击</span>
+            <div id="actual-color" class="color-preview"></div>
+            <span id="actual-color-name" class="color-name"></span>
+          </div>
+        </div>
+      </div>
+
+      <button id="confirm-end-btn" class="confirm-btn">确认结束</button>
+    </div>
+  </div>
+
   <script type="module" src="game.ts"></script>
 </body>
 </html>
